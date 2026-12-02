@@ -7,3 +7,5 @@ Hygiene v3, built-in image_gen: adult woman in ivory bathrobe and towel turban g
 Cleansing, built-in image_gen: photorealistic adult woman in ivory robe gently massaging cleanser foam on cheeks, portrait on left and empty right for HTML copy. Dusty lavender #b8a2be, plum #392342, warm ivory, soft studio light, no text or logos.
 
 Fragrance and cosmetics, built-in image_gen: adult woman in ivory satin blouse, model on left, empty right for HTML copy, lavender #b8a2be and plum #392342, realistic skin, soft studio light, no text/logos. Fragrance: holding perfume near neck. Cosmetics: makeup brush beside cheek and refined rosy makeup.
+
+Gift studio v1 (built-in image_gen): photorealistic open lavender gift box, ivory satin bow, unbranded beauty products and blank card, hands arranging gift; objects left, clean right for HTML. Dusty lavender #b8a2be, plum #392342, warm ivory, soft editorial light, no text/logos. Export WebP quality 78, max 1440x960.

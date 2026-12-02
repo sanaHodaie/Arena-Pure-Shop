@@ -648,3 +648,5 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
  .arena-invoice { position:absolute; inset:0; width:100%; border:0!important; }
  .arena-invoice button { display:none; }
 }
+
+.review-feedback{padding:14px 18px;border-radius:12px;line-height:2;margin-block:16px;font-size:13px}.review-feedback.is-error{background:#fff0f1;color:#a52c46;border:1px solid #f1c7d0}.review-feedback.is-success{background:#edf8f1;color:#216b46;border:1px solid #bfe2cd}
