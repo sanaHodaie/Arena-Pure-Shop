@@ -26,3 +26,11 @@ class OrdersTests(TestCase):
   result=self.client.post('/api/v1/account/orders/',{'payload':json.dumps({'orderId':order['id'],'status':'failed'})}).json()['order']
   self.assertEqual(result['status'],'successful')
   self.assertTrue(result['isDemo'])
+
+ def test_gift_message_is_saved_with_invoice(self):
+  p=Product.objects.filter(stock__gt=0,is_active=True).first()
+  gift={'occasion':'birthday','wrap':'lavender','message':'For you'}
+  result=self.client.post('/api/v1/account/orders/',{'payload':json.dumps({'items':[{'id':p.pk,'quantity':1}],'gift':gift})})
+  self.assertEqual(result.status_code,201)
+  self.assertEqual(result.json()['order']['gift'],gift)
+  self.assertEqual(self.client.get('/api/v1/account/orders/').json()['orders'][0]['gift'],gift)

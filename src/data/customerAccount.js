@@ -15,7 +15,7 @@ export function shippingCost(subtotal) {
 }
 
 export async function readCustomerOrders() { return (await getOrders()).orders; }
-export async function createCustomerOrder(phone,cart) { return (await writeOrder({items:cart.map(({id,quantity})=>({id,quantity}))})).order.id; }
+export async function createCustomerOrder(phone,cart,gift=null) { return (await writeOrder({gift,items:cart.map(({id,quantity})=>({id,quantity}))})).order.id; }
 export async function resolveCustomerOrder(phone,id,status) { await writeOrder({orderId:id,status}); }
 
 export function readCustomerFavorites(phone) {

@@ -25,6 +25,10 @@ def customer_orders(request):
     if status not in ['successful','failed','cancelled']: raise ValueError()
     if order.status == 'pending': order.status=status; order.save(update_fields=['status'])
     return JsonResponse({'order':serialize(order)})
+   gift=payload.get('gift')
+   if gift is not None:
+    if not isinstance(gift,dict): raise ValueError()
+    gift={k:str(gift.get(k,''))[:limit] for k,limit in [('occasion',40),('wrap',40),('message',200)]}
    cart=payload['items']
    if not isinstance(cart,list) or not 1<=len(cart)<=100: raise ValueError()
    items=[]; seen=set()
@@ -38,7 +42,7 @@ def customer_orders(request):
    subtotal=sum(i['price']*i['quantity'] for i in items)
    shipping=0 if subtotal>=500000 else 35000
    order=CustomerOrder.objects.create(customer=customer,snapshot={
-    'phone':customer.phone,'buyer':customer.profile,'seller':'آرنا پیور','items':items,
+    'gift':gift,'phone':customer.phone,'buyer':customer.profile,'seller':'آرنا پیور','items':items,
     'subtotal':subtotal,'shipping':shipping,'discount':0,'tax':0,'total':subtotal+shipping,
     'currency':'تومان','isDemo':True,'reference':'TEST-'+uuid4().hex[:12].upper()})
    return JsonResponse({'order':serialize(order)},status=201)

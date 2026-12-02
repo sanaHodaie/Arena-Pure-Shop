@@ -1,3 +1,4 @@
+import GiftBuilder, { GiftBanner } from './pages/GiftBuilder.jsx';
 import StorefrontError from './pages/StorefrontError.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import FragranceFinderPage from './pages/FragranceFinderPage.jsx';
@@ -62,6 +63,8 @@ export default function App({ hasCachedCatalog = false, catalogLoading = false, 
 
   const article = articles?.find(item => window.location.pathname.replace(/\/$/, '') === '/articles/' + item.id);
   const isFragranceFinder = window.location.pathname === '/fragrance-finder';
+  const [gift, setGift] = useState(null);
+  const isGift = window.location.pathname === '/gift-builder';
   const isRoutine = window.location.pathname === '/skincare-routine';
   const isWishlist = window.location.pathname === '/wishlist';
   const isAccount = window.location.pathname === '/account';
@@ -85,7 +88,7 @@ export default function App({ hasCachedCatalog = false, catalogLoading = false, 
     return () => { window.removeEventListener('popstate', update); window.removeEventListener('hashchange', update); };
   }, []);
   useEffect(() => {
-    document.title = isSearch ? 'جست‌وجوی محصولات | آرنا پیور' : isFragranceFinder ? 'عطریاب | آرنا پیور' : isRoutine ? 'روتین‌ساز پوست | آرنا پیور' : isWishlist ? 'علاقه‌مندی‌ها | آرنا پیور' : isAccount ? 'پنل مشتری | آرنا پیور' : article ? article.title : product ? `${product.title} | آرنا پیور` : activeCategory ? `${categoryPages[activeCategory].title} | آرنا پیور` : isHome ? 'آرنا پیور | زیبایی و مراقبت' : articlePage && !articles ? 'خواندنی‌ها | آرنا پیور' : isProductPath ? 'محصول پیدا نشد | آرنا پیور' : 'صفحه پیدا نشد | آرنا پیور';
+    document.title = isGift ? 'پک هدیه | آرنا پیور' : isSearch ? 'جست‌وجوی محصولات | آرنا پیور' : isFragranceFinder ? 'عطریاب | آرنا پیور' : isRoutine ? 'روتین‌ساز پوست | آرنا پیور' : isWishlist ? 'علاقه‌مندی‌ها | آرنا پیور' : isAccount ? 'پنل مشتری | آرنا پیور' : article ? article.title : product ? `${product.title} | آرنا پیور` : activeCategory ? `${categoryPages[activeCategory].title} | آرنا پیور` : isHome ? 'آرنا پیور | زیبایی و مراقبت' : articlePage && !articles ? 'خواندنی‌ها | آرنا پیور' : isProductPath ? 'محصول پیدا نشد | آرنا پیور' : 'صفحه پیدا نشد | آرنا پیور';
     const wasAccount = previousPath.current === '/account';
     previousPath.current = window.location.pathname;
     const previous = previousProduct.current;
@@ -102,7 +105,7 @@ export default function App({ hasCachedCatalog = false, catalogLoading = false, 
       }
       const target = !isAccount && window.location.hash && document.getElementById(window.location.hash.slice(1));
       if (target) target.scrollIntoView();
-      else { window.scrollTo({ top: 0, behavior: 'instant' }); (document.getElementById('storefront-error-title') || document.getElementById('search-title') || document.getElementById('fragrance-finder-title') || document.getElementById('routine-title') || document.getElementById('wishlist-title') || document.getElementById('customer-account-title') || document.getElementById('article-title') || document.getElementById('product-title') || document.getElementById('category-title'))?.focus({ preventScroll: true }); }
+      else { window.scrollTo({ top: 0, behavior: 'instant' }); (document.getElementById('gift-title') || document.getElementById('storefront-error-title') || document.getElementById('search-title') || document.getElementById('fragrance-finder-title') || document.getElementById('routine-title') || document.getElementById('wishlist-title') || document.getElementById('customer-account-title') || document.getElementById('article-title') || document.getElementById('product-title') || document.getElementById('category-title'))?.focus({ preventScroll: true }); }
     });
     return () => cancelAnimationFrame(frame);
   }, [location, catalogLoading, catalogOffline, articleError, article?.id, Boolean(articles && location === '/#blog')]);
@@ -291,7 +294,8 @@ export default function App({ hasCachedCatalog = false, catalogLoading = false, 
 
     checkoutPending.current = true;
     try {
-      await createCustomerOrder(accountKey, cart);
+      await createCustomerOrder(accountKey, cart, gift);
+      setGift(null);
       setCart(current => current.flatMap(item => {
         const quantity = item.quantity - (cart.find(saved => saved.id === item.id)?.quantity || 0);
         return quantity > 0 ? [{ ...item, quantity }] : [];
@@ -374,14 +378,14 @@ export default function App({ hasCachedCatalog = false, catalogLoading = false, 
       />
 
       {/* Main Content Sections strictly adhering to screenshots */}
-      {catalogLoading && !hasCachedCatalog && (isProductPath || window.location.pathname.startsWith('/categories/') || isSearch || isFragranceFinder || isRoutine || isWishlist) ? (
+      {catalogLoading && !hasCachedCatalog && (isProductPath || window.location.pathname.startsWith('/categories/') || isSearch || isFragranceFinder || isGift || isRoutine || isWishlist) ? (
         <main className="arena-container catalog-placeholder" aria-busy="true"
           aria-label="دریافت اطلاعات محصول"><div aria-hidden="true" /></main>
       ) : isSearch ? <SearchPage key={query} query={query} wishlist={wishlist} comparison={comparison}
         onAddToCart={handleAddToCart} onToggleWishlist={handleToggleWishlist} /> : isFragranceFinder ? (
         <FragranceFinderPage wishlist={wishlist} comparison={comparison}
           onAddToCart={handleAddToCart} onToggleWishlist={handleToggleWishlist} />
-      ) : isRoutine ? <SkincareRoutinePage draft={routineDraft} onDraftChange={setRoutineDraft} onSaveRoutine={handleSaveRoutine} onAddRoutineToCart={handleAddRoutineToCart} /> : isWishlist ? (
+      ) : isGift ? <GiftBuilder catalogOffline={catalogOffline} onAddPack={(items,details)=>{setGift(details);setCart(prev=>{const next=[...prev];for(const product of items){const index=next.findIndex(i=>i.id===product.id);if(index>=0)next[index]={...next[index],quantity:next[index].quantity+1};else next.push({...product,quantity:1});}return next;});setIsCartOpen(true);}}/> : isRoutine ? <SkincareRoutinePage draft={routineDraft} onDraftChange={setRoutineDraft} onSaveRoutine={handleSaveRoutine} onAddRoutineToCart={handleAddRoutineToCart} /> : isWishlist ? (
         <WishlistPage products={favoriteProducts} wishlist={wishlist} comparison={comparison}
           onAddToCart={handleAddToCart} onToggleWishlist={handleToggleWishlist} />
       ) : isAccount ? (
@@ -420,6 +424,7 @@ export default function App({ hasCachedCatalog = false, catalogLoading = false, 
           selectedCategory={selectedCategory}
           onSelectCategory={handleSelectCategory}
         />
+        <GiftBanner/>
 
         {/* Screenshot 2: Best Sellers (پرفروش‌ترین‌های این ماه) */}
         <BestSellers

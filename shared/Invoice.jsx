@@ -8,5 +8,5 @@ return <section className="arena-invoice" dir="rtl" style={{background:'#fff',co
 <table style={{width:'100%',textAlign:'right'}}><thead><tr>{['ردیف','شرح کالا','تعداد','قیمت واحد','مبلغ'].map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>{o.items.map((i,n)=><tr key={i.id}><td>{n+1}</td><td>{i.title}</td><td>{money(i.quantity)}</td><td>{money(i.price)}</td><td>{money(i.price*i.quantity)}</td></tr>)}</tbody></table>
 <p>جمع: {money(o.subtotal)} | تخفیف: {money(o.discount)} | مالیات محاسبه‌شده: {money(o.tax)} | ارسال: {money(o.shipping)}</p><strong>قابل پرداخت: {money(o.total)} تومان</strong>
 <p>وضعیت: {({pending:'منتظر پرداخت آزمایشی',successful:'پرداخت آزمایشی موفق',failed:'ناموفق',cancelled:'لغوشده'})[o.status]} | شناسه: {o.reference}</p>
-<p>خرید آزمایشی است؛ وجهی دریافت نشده و سند مالیاتی رسمی نیست.</p><button type="button" onClick={()=>window.print()}>چاپ / ذخیره PDF</button></section>;
+<div>{o.gift&&<p>هدیه: {o.gift.occasion} · کارت {o.gift.wrap} · پیام: {o.gift.message||'بدون پیام'}</p>}</div><p>خرید آزمایشی است؛ وجهی دریافت نشده و سند مالیاتی رسمی نیست.</p><button type="button" onClick={()=>window.print()}>چاپ / ذخیره PDF</button></section>;
 }
