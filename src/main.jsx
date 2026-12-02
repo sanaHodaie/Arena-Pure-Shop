@@ -7,7 +7,8 @@ import './index.css';
 import './brand.css';
 import './theme.css';
 
-const apiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '');
+const configuredApi = import.meta.env.VITE_API_BASE_URL?.trim();
+const apiBase = configuredApi === '/' ? window.location.origin : configuredApi?.replace(/\/+$/, '');
 const hasCachedCatalog = apiBase ? restoreStorefrontCatalog(apiBase) : false;
 const renderCatalogOrigin = 'https://arena-pure-catalog.onrender.com';
 

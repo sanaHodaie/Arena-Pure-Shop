@@ -74,6 +74,17 @@ React storefront + React management
 
 دستورهای زیر برای Windows PowerShell هستند. در Linux/macOS فعال‌سازی محیط مجازی با `source .venv/bin/activate` و تنظیم متغیرها با `export NAME=value` انجام می‌شود.
 
+## اجرای یک‌مرحله‌ای با Docker Compose
+
+پس از باز کردن Docker Desktop، از ریشهٔ ریپو اجرا کنید:
+
+```powershell
+docker compose up --build -d --wait
+docker compose exec backend python manage.py createsuperuser
+```
+
+فروشگاه در `http://localhost:3000` و پنل ادمین در `http://localhost:3000/admin` باز می‌شوند. PostgreSQL محلی و مهاجرت‌ها خودکار آماده می‌شوند. [راهنمای تغییر پورت، لاگ و توقف سرویس‌ها](backend/README.md#اجرای-محلی-با-docker-compose)
+
 ## نصب و اجرای لوکال
 
 ### ۱. دریافت پروژه

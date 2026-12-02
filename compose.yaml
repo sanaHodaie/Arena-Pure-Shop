@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: arena_pure
+      POSTGRES_USER: arena
+      POSTGRES_PASSWORD: arena_local_dev
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "arena", "-d", "arena_pure"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DATABASE_URL: postgresql://arena:arena_local_dev@db:5432/arena_pure
+      CORS_ALLOWED_ORIGINS: http://localhost:${ARENA_PORT:-3000},http://127.0.0.1:${ARENA_PORT:-3000}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  frontend:
+    build: .
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+      VITE_API_BASE_URL: /
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ARENA_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "Promise.all(['/admin','/api/v1/catalog/'].map(path=>fetch('http://127.0.0.1:3000'+path))).then(results=>{if(results.some(r=>!r.ok))process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+volumes:
+  postgres_data:

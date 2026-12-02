@@ -119,3 +119,28 @@ try {
 ```
 
 با نام کاربری و رمز انتخاب‌شده در `https://arena-pure-shop.vercel.app/admin` وارد شوید. این حساب مدیر کامل است و باید خصوصی بماند. در نسخهٔ آنلاین، مسیر `/api/v1/account/session/` باید JSON برگرداند. پاسخ HTML نشانهٔ مشکل پروکسی یا نسخهٔ بک‌اند است. در صورت رد شدن CSRF، دامنهٔ دقیق Vercel را در `ADMIN_FRONTEND_ORIGINS` بررسی کنید.
+
+## اجرای محلی با Docker Compose
+
+پس از نصب و باز کردن Docker Desktop، از **ریشهٔ پروژه** اجرا کنید:
+
+```powershell
+docker compose up --build -d --wait
+```
+
+فروشگاه در `http://localhost:3000` و پنل ادمین در `http://localhost:3000/admin` در دسترس‌اند. Compose یک PostgreSQL محلی می‌سازد و Django مهاجرت‌ها و دادهٔ اولیهٔ کاتالوگ را خودکار اعمال می‌کند. این محیط توسعه به دیتابیس Neon نیاز ندارد و از حساب‌های دیتابیس‌های دیگر استفاده نمی‌کند.
+
+برای ساخت مدیر همین دیتابیس، نام کاربری و رمز را به‌صورت تعاملی وارد کنید:
+
+```powershell
+docker compose exec backend python manage.py createsuperuser
+```
+
+اگر پورت ۳۰۰۰ در سیستم شما اشغال است، پیش از اجرای Compose در همان PowerShell متغیر `$env:ARENA_PORT = "3001"` را تنظیم کنید و از پورت جدید استفاده کنید. فقط پورت فرانت روی localhost منتشر می‌شود و مرورگر از همان مبدأ به API دسترسی دارد.
+
+```powershell
+docker compose logs -f backend
+docker compose down
+```
+
+داده‌ها در volume به نام `postgres_data` می‌مانند و با اجرای دوبارهٔ Compose استفاده می‌شوند. حذف volume، داده‌های دیتابیس Docker را حذف می‌کند. این تنظیمات برای توسعهٔ محلی هستند.

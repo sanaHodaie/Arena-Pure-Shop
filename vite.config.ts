@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 const fromRoot = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 
 export default defineConfig(() => {
-  const backend = process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000';
+  const backend = { target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000', changeOrigin: false };
   return {
     plugins: [
       react(),
